@@ -53,7 +53,7 @@ La MacBook con notch esconde ítems que no caben en la barra, sin aviso. Cierra 
 
 ## Contribuir
 
-Forks y PRs bienvenidos. Antes de abrir un PR, leer [AGENTS.md](AGENTS.md): las reglas para no volver pesada la app aplican también a humanos. Incluir en el PR el consumo medido antes y después si el cambio toca el tick.
+Forks y PRs bienvenidos. Ver [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licencia
 
