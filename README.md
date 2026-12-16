@@ -3,13 +3,13 @@
 Monitor mínimo para la barra de menú de macOS. Alternativa liviana a [Stats](https://github.com/exelban/stats): solo texto, sin gráficos ni ventanas.
 
 ```
-CPU  5% 44°  RAM 62%  GPU  5%
+CPU  5% 44°C  RAM 62%  GPU  5%
 ```
 
 | Métrica | Qué es |
 |---|---|
 | `CPU` | Uso global de CPU, todos los cores |
-| `°` | Temperatura máxima de los sensores `tdie` del chip (SoC completo, no solo CPU) |
+| `°C` | Temperatura máxima de los sensores `tdie` del chip (SoC completo, no solo CPU) |
 | `RAM` | "Memoria usada" igual que el Monitor de Actividad (app + wired + compressed) |
 | `GPU` | `Device Utilization %` de IOKit (mismo dato que `ioreg`) |
 

@@ -119,7 +119,7 @@ fn main() {
             })
             .reduce(f32::max);
         let title = format!(
-            "CPU {}% {}°  RAM {}%  GPU {}%",
+            "CPU {}% {}°C  RAM {}%  GPU {}%",
             pad(Some(cpu)),
             pad(temp),
             pad(Some(ram)),
