@@ -14,6 +14,8 @@ cargo build --release    # binario en target/release/barstat
 ./bundle.sh              # arma y firma target/Barstat.app
 open target/Barstat.app
 pkill -x barstat         # cerrar (no tiene ícono en el Dock)
+# release: subir version en Cargo.toml (+ Cargo.lock) y push a main → .github/workflows/release.yml
+gh workflow run release.yml  # primer release o reintento
 ```
 
 ## Reglas
@@ -22,7 +24,7 @@ pkill -x barstat         # cerrar (no tiene ícono en el Dock)
 - **Nada de procesos externos** (`ioreg`, `top`, `powermetrics`) en el tick.
 - **No refrescar procesos en sysinfo** (`refresh_all`, `refresh_processes`). Eso es lo que vuelve pesados a los monitores. Solo `refresh_cpu_usage`, `refresh_memory` y `Component::refresh`.
 - **Nada de threads**: el tick corre en el main thread vía `NSTimer`.
-- **Deps nuevas**: solo si ahorran bastante más código que el que agregan. Nunca `tray-icon`, `tao`, `winit` ni frameworks de UI.
+- **Deps nuevas**: solo si ahorran bastante más código que el que agregan. Nunca `tray-icon`, `tao`, `winit` ni frameworks de UI. Si entra una, agregar su copyright a `THIRD_PARTY_LICENSES`.
 - **Features de `objc2-*`**: mantener `default-features = false` y agregar solo la feature de la clase que se usa.
 - **Sin `sudo`** ni entitlements especiales.
 - **Formato del título**: corto (notch) y con `pad()` para que el ancho no salte.

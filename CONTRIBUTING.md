@@ -14,6 +14,7 @@ Gracias por el interés. barstat tiene un solo objetivo: **ser más liviano que 
 - Threads, `refresh_all`/`refresh_processes` de sysinfo.
 - Dependencias de UI (`tray-icon`, `tao`, `winit`, etc.).
 - Cualquier cosa que requiera `sudo` o entitlements especiales.
+- Cambiar `version` en `Cargo.toml`: un bump en `main` publica un release, y eso lo hacen los mantenedores.
 
 El detalle y el porqué de cada regla están en [AGENTS.md](AGENTS.md) y [ARCHITECTURE.md](ARCHITECTURE.md).
 

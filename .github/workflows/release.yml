@@ -1,0 +1,74 @@
+name: release
+
+# Publishes a release when the Cargo.toml version has none yet.
+on:
+  push:
+    branches: [main]
+    paths: [Cargo.toml]
+  workflow_dispatch: # first release and retries
+
+concurrency:
+  group: release # queue runs so two pushes never race for the same tag
+
+jobs:
+  version:
+    if: github.ref == 'refs/heads/main' # workflow_dispatch can target any branch
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.check.outputs.tag }}
+      released: ${{ steps.check.outputs.released }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check if version is released
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(cargo pkgid) && TAG=v${V##*[#@]}
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "$TAG already released"
+            echo "released=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  release:
+    needs: version
+    if: needs.version.outputs.released != 'true'
+    runs-on: macos-latest # Apple Silicon: the zip is arm64
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ needs.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build
+        run: |
+          rustup update stable --no-self-update
+          ./bundle.sh
+          codesign --verify --strict target/*.app
+
+      - name: Package
+        id: package
+        run: |
+          APP=$(ls -d target/*.app)
+          ZIP=${APP%.app}.zip
+          ditto -c -k --keepParent --norsrc --noextattr --noacl "$APP" "$ZIP"
+          echo "zip=$ZIP" >> "$GITHUB_OUTPUT"
+
+      - name: Tag
+        # annotated; skipped on retry if a previous run already pushed it
+        run: |
+          git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null && exit 0
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            tag -a "$TAG" -m "$TAG"
+          git push origin "$TAG"
+
+      - name: Publish
+        env:
+          ZIP: ${{ steps.package.outputs.zip }}
+        run: gh release create "$TAG" "$ZIP" --verify-tag --generate-notes

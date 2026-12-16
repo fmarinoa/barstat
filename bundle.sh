@@ -11,8 +11,9 @@ APP="target/$NAME.app"
 
 cargo build --release
 
-rm -rf "$APP" && mkdir -p "$APP/Contents/MacOS"
+rm -rf "$APP" && mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "target/release/$BIN" "$APP/Contents/MacOS/"
+cp LICENSE-MIT LICENSE-APACHE THIRD_PARTY_LICENSES "$APP/Contents/Resources/"
 
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>

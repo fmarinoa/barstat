@@ -27,16 +27,30 @@ Medido en MacBook Air M5, 60 s, ambas apps corriendo a la vez:
 
 ## Requisitos
 
-- macOS en Apple Silicon (probado en M5, macOS 26). Intel: no probado, la temperatura saldría `--`.
-- Rust: `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh`
+- macOS en Apple Silicon (probado en M5, macOS 26). El zip del release es solo arm64: en Intel habría que compilar desde el código (no probado, la temperatura saldría `--`).
 
-## Build e instalación
+## Instalar
+
+```sh
+curl -fsSL https://github.com/fmarinoa/barstat/releases/latest/download/Barstat.zip -o /tmp/Barstat.zip
+rm -rf ~/Applications/Barstat.app && ditto -x -k /tmp/Barstat.zip ~/Applications && open ~/Applications/Barstat.app
+```
+
+La app está firmada ad-hoc, sin notarizar. Lo que baja `curl` no lleva el atributo de quarantine, así que Gatekeeper no pregunta. Si bajas el zip con el navegador, macOS la bloquea: **Ajustes del Sistema → Privacidad y seguridad → Abrir igualmente**.
+
+Actualizar: **Salir** y repetir los dos comandos (el `rm -rf` evita mezclar archivos de la versión anterior, que rompen la firma).
+
+## Build desde el código
+
+Requiere Rust: `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh`
 
 ```sh
 ./bundle.sh                              # compila release y arma target/Barstat.app
 cp -R target/Barstat.app ~/Applications/ # cargo clean borra target/
 open ~/Applications/Barstat.app
 ```
+
+## Uso
 
 Iniciar con la sesión: **Ajustes del Sistema → General → Ítems de inicio** → agregar `Barstat.app`.
 
