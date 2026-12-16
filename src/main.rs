@@ -1,14 +1,14 @@
 use std::{
-    cell::RefCell,
+    cell::{Cell, RefCell},
     ffi::{CStr, c_char, c_void},
     ptr::{NonNull, null},
 };
 
 use block2::RcBlock;
-use objc2::{MainThreadMarker, MainThreadOnly, sel};
+use objc2::{MainThreadMarker, MainThreadOnly, Message, rc::Retained, sel};
 use objc2_app_kit::{
     NSApplication, NSApplicationActivationPolicy, NSFont, NSMenu, NSMenuItem, NSStatusBar,
-    NSVariableStatusItemLength,
+    NSStatusBarButton, NSVariableStatusItemLength,
 };
 use objc2_foundation::{NSString, NSTimer};
 use sysinfo::{Components, System};
@@ -71,6 +71,21 @@ fn pad(n: Option<f32>) -> String {
     })
 }
 
+fn loading_spinner(button: &NSStatusBarButton) -> Retained<NSTimer> {
+    const FRAMES: [char; 10] = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'];
+    let button = button.retain();
+    let frame = Cell::new(0);
+    let spin = RcBlock::new(move |_: NonNull<NSTimer>| {
+        let n = frame.get();
+        frame.set((n + 1) % FRAMES.len());
+        let title = format!("{} {}", FRAMES[n], env!("CARGO_PKG_NAME"));
+        button.setTitle(&NSString::from_str(&title));
+    });
+    let timer = unsafe { NSTimer::scheduledTimerWithTimeInterval_repeats_block(0.1, true, &spin) };
+    timer.fire(); // frame 0 now, not 0.1 s in
+    timer
+}
+
 fn main() {
     let mtm = MainThreadMarker::new().expect("must run on main thread");
     let app = NSApplication::sharedApplication(mtm);
@@ -81,7 +96,7 @@ fn main() {
     button.setFont(Some(&NSFont::monospacedDigitSystemFontOfSize_weight(
         12.0, 0.0,
     )));
-    button.setTitle(&NSString::from_str("barstat"));
+    let loading = loading_spinner(&button);
 
     let menu = NSMenu::new(mtm);
     let quit = unsafe {
@@ -101,9 +116,12 @@ fn main() {
     let gpu =
         unsafe { IOServiceGetMatchingService(0, IOServiceMatching(c"IOAccelerator".as_ptr())) };
 
-    let state = RefCell::new((sys, sensors));
+    let state = RefCell::new((sys, sensors, Some(loading)));
     let tick = RcBlock::new(move |_: NonNull<NSTimer>| {
-        let (sys, sensors) = &mut *state.borrow_mut();
+        let (sys, sensors, loading) = &mut *state.borrow_mut();
+        if let Some(t) = loading.take() {
+            t.invalidate();
+        }
         sys.refresh_cpu_usage();
         sys.refresh_memory();
         let cpu = sys.global_cpu_usage();
@@ -119,7 +137,7 @@ fn main() {
             })
             .reduce(f32::max);
         let title = format!(
-            "CPU {}% {}°C  RAM {}%  GPU {}%",
+            "CPU {}% {}°C | RAM {}% | GPU {}%",
             pad(Some(cpu)),
             pad(temp),
             pad(Some(ram)),
