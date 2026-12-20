@@ -12,7 +12,6 @@ concurrency:
 
 jobs:
   version:
-    if: github.ref == 'refs/heads/main' # workflow_dispatch can target any branch
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -34,8 +33,15 @@ jobs:
             echo "released=true" >> "$GITHUB_OUTPUT"
           fi
 
-  release:
+  ci: # fmt, clippy, test before publishing; a failure skips `release`
     needs: version
+    if: needs.version.outputs.released != 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    needs: [version, ci]
     if: needs.version.outputs.released != 'true'
     runs-on: macos-latest # Apple Silicon: the zip is arm64
     permissions:

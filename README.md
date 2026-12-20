@@ -15,6 +15,8 @@ CPU  5% 44°C  RAM 62%  GPU  5%
 
 Refresca cada 2 s. Sin ícono en el Dock. Sin `sudo`.
 
+Click en el ítem: top 5 procesos por CPU y RAM (RSS, no coincide con la columna Memoria del Monitor de Actividad) y top 3 por GPU, con el valor a la derecha y núcleos en uso / total y RAM usada / total en los encabezados; ⌥-click muestra top 10. El % de CPU es del total de la máquina, como la barra (Monitor de Actividad lo da por núcleo: 45 % ahí son 4.5 % con 10 núcleos). Se ocultan los procesos que redondean a 0 (0.1 % en CPU, 1 % en GPU). Actualizado cada 1 s mientras el menú está abierto. CPU y GPU muestran un spinner el primer segundo (son deltas entre dos muestras). Procesos de otros usuarios (root, `_windowserver`) pueden faltar en CPU/RAM: sin `sudo` no se leen.
+
 ## Consumo
 
 Medido en MacBook Air M5, 60 s, ambas apps corriendo a la vez:
@@ -23,11 +25,13 @@ Medido en MacBook Air M5, 60 s, ambas apps corriendo a la vez:
 |---|---|---|
 | Memoria (`footprint`) | 16 MB | 64 MB |
 | CPU promedio | 0.45 % | 1.51 % |
-| Binario | 316 KB | — |
+| Binario | 366 KB | — |
+
+Con el menú abierto barstat refresca procesos cada 1 s: ~0.4 % de la máquina, ~4 % de un núcleo (aparece en su propio top de CPU). Al cerrarlo la CPU vuelve a la de la tabla; el `footprint` puede quedar unos MB arriba tras tenerlo abierto mucho rato (malloc no devuelve todas las páginas).
 
 ## Requisitos
 
-- macOS en Apple Silicon (probado en M5, macOS 26). El zip del release es solo arm64: en Intel habría que compilar desde el código (no probado, la temperatura saldría `--`).
+- macOS 14 o superior en Apple Silicon (probado en M5, macOS 26). El zip del release es solo arm64: en Intel habría que compilar desde el código (no probado, la temperatura saldría `--`).
 
 ## Instalar
 

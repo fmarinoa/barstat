@@ -1,6 +1,6 @@
 [package]
 name = "barstat"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 description = "Monitor minimo para la barra de menu de macOS"
 license = "MIT OR Apache-2.0"
@@ -9,8 +9,8 @@ repository = "https://github.com/fmarinoa/barstat"
 [dependencies]
 block2 = "0.6.2"
 objc2 = "0.6.5"
-objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "objc2-core-foundation", "NSApplication", "NSRunningApplication", "NSResponder", "NSStatusBar", "NSStatusItem", "NSStatusBarButton", "NSButton", "NSControl", "NSView", "NSMenu", "NSMenuItem", "NSFont", "NSFontDescriptor"] }
-objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "block2", "NSString", "NSTimer", "NSDate"] }
+objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "objc2-core-foundation", "NSApplication", "NSRunningApplication", "NSResponder", "NSStatusBar", "NSStatusItem", "NSStatusBarButton", "NSButton", "NSControl", "NSView", "NSMenu", "NSMenuItem", "NSMenuItemBadge", "NSEvent", "NSFont", "NSFontDescriptor"] }
+objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "block2", "NSString", "NSTimer", "NSDate", "NSRunLoop", "NSObjCRuntime"] }
 sysinfo = { version = "0.40.5", default-features = false, features = ["component", "system"] }
 
 [profile.release]

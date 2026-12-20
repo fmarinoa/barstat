@@ -4,14 +4,14 @@
 
 ## Checklist
 
-- [ ] `cargo fmt` y `cargo clippy --release -- -D warnings` sin errores
+- [ ] `cargo fmt`, `cargo clippy --release -- -D warnings` y `cargo test` sin errores
 - [ ] `./bundle.sh` arma el `.app`
 - [ ] Probado en la barra: valores plausibles, ancho estable, "Salir" funciona
-- [ ] No agrega procesos externos, threads, UI fuera del título ni deps de UI ([CONTRIBUTING](../CONTRIBUTING.md#qué-no-se-acepta))
+- [ ] No agrega procesos externos, threads, UI fuera del título y el menú ni deps de UI ([CONTRIBUTING](../CONTRIBUTING.md#qué-no-se-acepta))
 
 ## Consumo
 
-<!-- Obligatorio si toca el tick o agrega una dependencia. Borrar si no aplica. -->
+<!-- Obligatorio si toca el tick, el menú o agrega una dependencia: salida de ./scripts/measure.sh. Borrar si no aplica. -->
 
 | | Antes | Después |
 |---|---|---|
