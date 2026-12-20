@@ -9,9 +9,9 @@ Gracias por el interés. barstat tiene un solo objetivo: **ser más liviano que 
 
 ## Qué no se acepta
 
-- Gráficos, ventanas, preferencias o cualquier UI fuera del título del ítem.
+- Gráficos, ventanas, preferencias o cualquier UI fuera del título y el menú del ítem.
 - Lanzar procesos externos (`ioreg`, `top`, `powermetrics`) en el tick.
-- Threads, `refresh_all`/`refresh_processes` de sysinfo.
+- Threads, `refresh_all`/`refresh_processes` de sysinfo en el tick (excepción: `sources::Processes`, solo con el menú abierto).
 - Dependencias de UI (`tray-icon`, `tao`, `winit`, etc.).
 - Cualquier cosa que requiera `sudo` o entitlements especiales.
 - Cambiar `version` en `Cargo.toml`: un bump en `main` publica un release, y eso lo hacen los mantenedores.
@@ -34,11 +34,12 @@ git clone https://github.com/fmarinoa/barstat && cd barstat
    ```sh
    cargo fmt
    cargo clippy --release -- -D warnings
+   cargo test
    ./bundle.sh
    ```
 4. Verifica a mano según [AGENTS.md → Verificar un cambio](AGENTS.md#verificar-un-cambio): valores plausibles en la barra, ancho estable, "Salir" funciona.
-5. Si tocas el tick o agregas una dependencia, **mide el consumo antes y después** (footprint y CPU promedio en 60 s) y ponlo en el PR.
-6. Abre el PR contra `main` y completa el template.
+5. Si tocas el tick, el menú o agregas una dependencia, **mide el consumo** con `./scripts/measure.sh` (HEAD vs tus cambios, 60 s) y ponlo en el PR.
+6. Abre el PR contra `main` y completa el template. CI (`.github/workflows/ci.yml`) corre fmt, clippy y test en macOS; tiene que pasar para mergear.
 
 ## Probado en
 
